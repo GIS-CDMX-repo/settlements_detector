@@ -1,9 +1,7 @@
-FROM nvidia/cuda:12.1.1-base-ubuntu22.04
-
-RUN apt-get update && apt-get install -y software-properties-common
-RUN apt-get install -y software-properties-common
-RUN apt-get update && apt-get install -y python3.9 python3-pip
+FROM tensorflow/tensorflow:2.10.1-gpu
 
 WORKDIR /app
 COPY . /app
-RUN pip3 install -r requirements.txt
+RUN mkdir -p /app/resources
+
+CMD ["python","settlement-detector.py"]
