@@ -10,10 +10,10 @@ def mean_iou(y_true, y_pred):
     return (1.0 + intersection) / (tf.reduce_sum(y_true) + tf.reduce_sum(y_pred) - intersection + 1.0)
 
 model = load_model("U-Net-WSF-2015", custom_objects={"mean_iou":mean_iou})
-resources = glob("/app/resources/*/*.npy")
+resources = glob("/app/resources/*/*_patches.npy")
 for resource in resources:
     X = np.load(resource)
     predictions = model.predict(X)
     predictions = np.argmax(predictions,axis=3)
     predictions = predictions[...,np.newaxis]
-    np.save(f"{resource[:-4]}-mask.npy",predictions)
+    np.save(f"{resource[:-11]}mask.npy",predictions)
