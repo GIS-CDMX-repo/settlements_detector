@@ -9,7 +9,7 @@ def mean_iou(y_true, y_pred):
     intersection = tf.reduce_sum(tf.multiply(y_true, y_pred))
     return (1.0 + intersection) / (tf.reduce_sum(y_true) + tf.reduce_sum(y_pred) - intersection + 1.0)
 
-model = load_model("U-Net-WSF-2015", custom_objects={"mean_iou":mean_iou})
+model = load_model("U-Net_WSF_2019", custom_objects={"mean_iou":mean_iou})
 resources = glob("/app/resources/*/*_patches.npy")
 for resource in resources:
     X = np.load(resource)
