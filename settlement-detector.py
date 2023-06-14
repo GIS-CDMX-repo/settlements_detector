@@ -13,6 +13,7 @@ model = load_model("U-Net_WSF_2019", custom_objects={"mean_iou":mean_iou})
 resources = glob("/app/resources/*/*_patches.npy")
 for resource in resources:
     X = np.load(resource)
+    X = X/10000
     predictions = model.predict(X)
     predictions = np.argmax(predictions,axis=3)
     predictions = predictions[...,np.newaxis]
