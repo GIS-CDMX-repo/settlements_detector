@@ -27,6 +27,7 @@ for resource in resources:
         file_date = datetime.fromisoformat(f"{date[:4]}-{date[4:6]}-{date[6:]}")
         if file_date >= threshold_date:
             X = X-1000
+            X = np.where(X>0,X,0)
             log.info("Image processing baseline 04.00")
         X = X/10000
         predictions = model.predict(X)
