@@ -19,19 +19,20 @@ model = load_model("U-Net_WSF_2019", custom_objects={"mean_iou":mean_iou})
 resources = glob("/app/resources/*/*_patches.npy")
 for resource in resources:
     file = resource.split("_patches")
-    if not Path(f"{file[0]}_mask.npy").exists():
-        X = np.load(resource)
-        log.info(f"file: {resource} loaded")
-        metadata_split = file[0].split("_")
-        date = metadata_split[2].split("T")[0]
-        file_date = datetime.fromisoformat(f"{date[:4]}-{date[4:6]}-{date[6:]}")
-        if file_date >= threshold_date:
-            X = X-1000
-            X = np.where(X>0,X,0)
-            log.info("Image processing baseline 04.00")
-        X = X/10000
-        predictions = model.predict(X)
-        predictions = np.argmax(predictions,axis=3)
-        predictions = predictions[...,np.newaxis]
-        np.save(f"{resource[:-11]}mask.npy",predictions)
-        log.info(f"file: {resource[:-11]}mask.npy saved")
+    X = np.load(resource)
+    log.info(f"File: {resource} loaded")
+    metadata_split = file[0].split("_")
+    date = metadata_split[2].split("T")[0]
+    file_date = datetime.fromisoformat(f"{date[:4]}-{date[4:6]}-{date[6:]}")
+    if file_date >= threshold_date:
+        X = X-1000
+        X = np.where(X>0,X,0)
+        log.info("Image processing baseline 04.00")
+    X = X/10000
+    predictions = model.predict(X)
+    predictions = np.argmax(predictions,axis=3)
+    predictions = predictions[...,np.newaxis]
+    np.save(f"{resource[:-11]}mask.npy",predictions)
+    log.info(f"File: {resource[:-11]}mask.npy saved")
+    Path(resource).unlink()
+    log.info(f"File: {resource} removed")
