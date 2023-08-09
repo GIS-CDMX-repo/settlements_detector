@@ -3,12 +3,22 @@ from tensorflow.keras.models import load_model
 import numpy as np
 from glob import glob
 from pathlib import Path
-from datetime import datetime
+import os
+from datetime import datetime, timedelta
 import logging
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("settlement_detector")
 
 threshold_date = datetime.fromisoformat("2022-02-01")
+
+def dates(file):
+    file_date = file.split("/")[3].split("_")[2].split("T")[0]
+    file_date = datetime.strptime(file_date,"%Y%m%d")
+    end_date = datetime.strptime(os.environ.get("END_DATE"),"%Y-%m-%d")
+    if end_date - timedelta(days=30) <= file_date <= end_date:
+        return True
+    return False
+
 def mean_iou(y_true, y_pred):
     y_true = Flatten() (y_true)
     y_pred = Flatten() (y_pred)
@@ -17,6 +27,8 @@ def mean_iou(y_true, y_pred):
 
 model = load_model("U-Net_WSF_2019", custom_objects={"mean_iou":mean_iou})
 resources = glob("/app/resources/*/*_patches.npy")
+resources = list(filter(dates,resources))
+log.info(f"Files founded: {resources}")
 for resource in resources:
     file = resource.split("_patches")
     X = np.load(resource)
