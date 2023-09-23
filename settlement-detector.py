@@ -42,8 +42,8 @@ for resource in resources:
         log.info("Image processing baseline 04.00")
     X = X/10000
     predictions = model.predict(X)
-    predictions = np.argmax(predictions,axis=3)
-    predictions = predictions[...,np.newaxis]
+    #predictions = np.argmax(predictions,axis=3)
+    #predictions = predictions[...,np.newaxis]
     np.save(f"{resource[:-11]}mask.npy",predictions)
     log.info(f"File: {resource[:-11]}mask.npy saved")
     Path(resource).unlink()
